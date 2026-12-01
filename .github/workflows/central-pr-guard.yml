@@ -27,7 +27,7 @@ jobs:
       (github.event.action == 'synchronize' && inputs.check_ef_migrations == true) ||
       (github.event.action != 'closed' && github.event.action != 'synchronize' &&
         (github.event.action != 'edited' || github.event.changes.title || github.event.changes.body || github.event.changes.base))
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, cibik]
     steps:
       - name: 1. Release Please Bot PR'larını Atla
         if: github.event.action != 'closed' && startsWith(github.head_ref, 'release-please--')
