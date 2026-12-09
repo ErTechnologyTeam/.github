@@ -31,6 +31,6 @@ jobs:
   deprecated:
     name: Kullanımdan kaldırıldı
     if: false
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, cibik-ci]
     steps:
       - run: echo "Docs dağıtımı artık günde bir kez (cibik-docs schedule)."
