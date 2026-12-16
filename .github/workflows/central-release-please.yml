@@ -21,7 +21,7 @@ permissions:
 jobs:
   release-please:
     name: Release Please (${{ inputs.release_type }})
-    runs-on: [self-hosted, cibik-ci]
+    runs-on: [self-hosted, cibik-light]
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
