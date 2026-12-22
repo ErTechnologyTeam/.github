@@ -1,20 +1,18 @@
-<!-- 
-⚠️ MERGE YÖNTEMİ KURALI:
-- Hedef dal `development` ise: **Squash and merge** seçin!
-- Hedef dal `staging` veya `production` ise: **Create a merge commit** seçin!
+<!--
+Dal kuralı: tek kalıcı dal `staging` (varsayılan). Bu PR'ı **Squash and merge** ile birleştirin.
+PR başlığı commit mesajı olur ve sürümü belirler: feat | fix | perf | refactor | docs | test | build | ci | chore | revert
+(`style` yok). Örnek: `fix(orders): kargo adresi boşsa hata verme`
+Başlıkları (## Özet, ## Risk ve Geri Alma Planı) birebir koruyun; silerseniz kontrol kırılır.
+Eski düzendeki repolarda (development dalı olanlar) hedef `development` ise yine Squash and merge.
 -->
 
-## Özet (Summary)
-<!-- Bu PR ne yapıyor? Kısaca açıklayın. -->
+## Özet
+<!-- Ne değişti, neden? 1-3 cümle. -->
 
 
-## Doğrulama (Validation)
-- [ ] Lokalde test edildi ve derleme (build) başarılı.
+## Test
+<!-- Ne çalıştırıldı, ne denendi? Arayüzse açık + koyu tema ekran görüntüsü. -->
 
-## Risk ve Geri Alma Planı (Risk & Rollback)
-- **Risk Seviyesi:** Düşük / Orta / Yüksek
-- **Geri Alma (Rollback) Etkisi:** Önceki imaj digest'ine dönüş yeterli mi, yoksa ek işlem gerekiyor mu?
 
-## API ve Veritabanı Etkisi (Sadece Backend İçin)
-- **Public API Etkisi:** Yok / Geriye uyumlu ekleme (V1) / Yeni sürüm (V2)
-- **Migration Etkisi:** Yok / Yeni migration eklendi (İleri yönlü / Geriye uyumlu)
+## Risk ve Geri Alma Planı
+<!-- Ne bozulabilir? Nasıl geri alınır? Backend: migration içeriyorsa önceki uygulama sürümüyle de çalışır (expand-and-contract). -->

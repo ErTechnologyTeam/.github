@@ -8,6 +8,11 @@ on:
         required: false
         type: boolean
         default: false
+      trunk_branch:
+        description: 'Başlık/gövde kuralları uygulanan ana dal (tek dal düzenindeki repolar: staging)'
+        required: false
+        type: string
+        default: 'development'
       migrations_path:
         description: 'EF Core Migrations klasör yolu'
         required: false
@@ -33,9 +38,9 @@ jobs:
         if: github.event.action != 'closed' && startsWith(github.head_ref, 'release-please--')
         run: echo "Release Please PR'ı doğrulamadan muaf."
 
-      - name: 2. Conventional Commit PR Başlığı Kontrolü (development için)
+      - name: 2. Conventional Commit PR Başlığı Kontrolü (ana dal için)
         id: title_check
-        if: github.event.action != 'closed' && github.event.action != 'synchronize' && github.base_ref == 'development' && !startsWith(github.head_ref, 'release-please--')
+        if: github.event.action != 'closed' && github.event.action != 'synchronize' && github.base_ref == inputs.trunk_branch && !startsWith(github.head_ref, 'release-please--')
         uses: amannn/action-semantic-pull-request@v5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -55,7 +60,7 @@ jobs:
 
       - name: 3. PR Şablonu (Body) Kontrolü
         id: body_check
-        if: github.event.action != 'closed' && github.event.action != 'synchronize' && github.base_ref == 'development' && !startsWith(github.head_ref, 'release-please--')
+        if: github.event.action != 'closed' && github.event.action != 'synchronize' && github.base_ref == inputs.trunk_branch && !startsWith(github.head_ref, 'release-please--')
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
@@ -122,28 +127,28 @@ jobs:
           echo "✅ Migration kuralları doğrulandı."
 
       - name: 4. Hata Varsa PR'ı Draft Yap (Merge Butonunu Kilitle)
-        if: failure() && github.event.action != 'closed' && github.base_ref == 'development' && !startsWith(github.head_ref, 'release-please--')
+        if: failure() && github.event.action != 'closed' && github.base_ref == inputs.trunk_branch && !startsWith(github.head_ref, 'release-please--')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "🔒 Kontroller başarısız olduğu için PR taslak (Draft) moduna alınıyor..."
-          gh pr ready ${{ github.event.pull_request.number }} --repo${{ github.repository }} --undo || echo "Draft yapılamadı"
+          gh pr ready ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --undo || echo "Draft yapılamadı"
 
       - name: 5. Kontroller Geçtiyse Kilidi Aç (Ready for Review)
-        if: success() && github.event.action != 'closed' && github.base_ref == 'development' && !startsWith(github.head_ref, 'release-please--')
+        if: success() && github.event.action != 'closed' && github.base_ref == inputs.trunk_branch && !startsWith(github.head_ref, 'release-please--')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ github.event.pull_request.draft }}" == "true" ]; then
             echo "🔓 Tüm kontroller başarılı! PR kilidi açılıyor..."
-            gh pr ready ${{ github.event.pull_request.number }} --repo${{ github.repository }} || echo "Kilit açılamadı"
+            gh pr ready ${{ github.event.pull_request.number }} --repo ${{ github.repository }} || echo "Kilit açılamadı"
           fi
 
       - name: 6. Merge Yöntemi Rehberi
         if: always() && github.event.action != 'closed' && github.event.action != 'synchronize'
         run: |
-          if [ "${{ github.base_ref }}" == "development" ]; then
-            echo "### 🟢 Hedef Dal: \`development\`" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ github.base_ref }}" == "${{ inputs.trunk_branch }}" ]; then
+            echo "### 🟢 Hedef Dal: \`${{ inputs.trunk_branch }}\`" >> $GITHUB_STEP_SUMMARY
             echo "Lütfen birleştirirken **Squash and merge** butonunu kullanın!" >> $GITHUB_STEP_SUMMARY
           else
             echo "### 🟠 Hedef Dal: \`${{ github.base_ref }}\` (Ortam Geçişi)" >> $GITHUB_STEP_SUMMARY
