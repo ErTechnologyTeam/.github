@@ -12,6 +12,16 @@ on:
         required: false
         type: string
         default: 'production'
+      back_merge:
+        description: 'Sürümden sonra hedef dalı staging ve development dallarına geri birleştir (eski düzen)'
+        required: false
+        type: boolean
+        default: true
+      mirror_production:
+        description: 'Sürümden sonra production dalını sürüm etiketine taşı (tek dal düzeni, ayna)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -43,7 +53,7 @@ jobs:
           target-branch: ${{ inputs.target_branch }}
 
       - name: 3. Otomatik Back-Merge (production -> staging & development)
-        if: steps.release.outputs.release_created == 'true'
+        if: steps.release.outputs.release_created == 'true' && inputs.back_merge
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
@@ -72,3 +82,17 @@ jobs:
                 --body "Otomatik geri eşitleme sırasında çakışma tespit edildi. Lütfen çakışmayı çözerek **Create a merge commit** ile birleştirin." || echo "PR zaten mevcut"
             fi
           done
+
+      - name: 4. production dalını sürüm etiketine taşı (ayna)
+        if: steps.release.outputs.release_created == 'true' && inputs.mirror_production
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: |
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" repo
+          cd repo
+          # Normalde hızlı ileri sarma. İlk seferde eski production (birleştirme commit'li) geçmişi
+          # farklı olduğundan bir kez zorla yazılır.
+          git push origin "${TAG}^{commit}:refs/heads/production" \
+            || git push --force-with-lease origin "${TAG}^{commit}:refs/heads/production"
+          echo "✅ production dalı ${TAG} etiketine taşındı."
